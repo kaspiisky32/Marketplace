@@ -1,0 +1,87 @@
+
+{% extends "base.html" %}
+
+{% block title %}Вход — Ручная работа{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="auth-card">
+
+        <div class="auth-heading">
+            <span class="auth-icon" aria-hidden="true">🧶</span>
+
+            <span class="auth-eyebrow">Рады видеть вас снова</span>
+
+            <h1>С возвращением!</h1>
+
+            <p>
+                Войдите в свой аккаунт, чтобы продолжить знакомство
+                с уникальными изделиями ручной работы.
+            </p>
+        </div>
+
+        {% if error %}
+            <div class="error" role="alert">
+                {{ error }}
+            </div>
+        {% endif %}
+
+        <form method="post" action="/login" class="auth-form">
+
+            <label for="email">
+                <span>Email</span>
+
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="example@mail.com"
+                    autocomplete="email"
+                    required
+                    autofocus
+                >
+            </label>
+
+            <label for="password">
+                <span>Пароль</span>
+
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Введите пароль"
+                    autocomplete="current-password"
+                    required
+                >
+            </label>
+
+            <button type="submit" class="btn btn-primary btn-lg">
+                Войти в аккаунт
+                <span aria-hidden="true">→</span>
+            </button>
+
+        </form>
+
+        <div class="auth-hint">
+            <span>Впервые у нас?</span>
+            <a href="/register">Создать аккаунт</a>
+        </div>
+
+        <div class="auth-divider">
+            <span></span>
+            <span class="auth-divider-text">или</span>
+            <span></span>
+        </div>
+
+        <a href="/" class="auth-back">
+            <span aria-hidden="true">←</span>
+            Вернуться в каталог
+        </a>
+
+        <p class="auth-bottom-note">
+            Находите вещи с историей. Выбирайте изделия, созданные вручную.
+        </p>
+
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Разместить товар — Handmade Market{% endblock %}
+
+{% block content %}
+<section class="seller-page">
+  <div class="section-heading">
+    <div>
+      <span class="eyebrow">СООБЩЕСТВО МАСТЕРОВ</span>
+      <h1>Разместить <em>товар</em></h1>
+      <p class="section-sub">
+        Отправьте изделие на проверку. После одобрения администратора оно появится в каталоге.
+      </p>
+    </div>
+  </div>
+
+  {% if submitted %}
+    <div class="notice notice-success" role="status">
+      Заявка отправлена. Администратор проверит товар перед публикацией.
+    </div>
+  {% endif %}
+
+  <div class="seller-layout">
+    <form method="post" action="/sell" class="seller-form" enctype="multipart/form-data">
+      <h2>Информация о товаре</h2>
+      <label>
+        Название
+        <input type="text" name="title" minlength="3" maxlength="200" required>
+      </label>
+      <label>
+        Описание
+        <textarea name="description" rows="5" maxlength="10000" placeholder="Материалы, размер и история изделия"></textarea>
+      </label>
+      <div class="seller-form-row">
+        <label>
+          Цена, ₸
+          <input type="number" name="price" min="1" step="0.01" required>
+        </label>
+        <label>
+          Количество
+          <input type="number" name="stock" min="0" value="1" required>
+        </label>
+      </div>
+      <label>
+        Категория
+        <select name="category_id" required>
+          {% for category in categories %}
+            <option value="{{ category.id }}">{{ category.name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>
+        Фотография (необязательно)
+        <input type="file" name="image_file" accept="image/jpeg,image/png,image/webp">
+        <small>JPG, PNG или WebP, до 5 МБ.</small>
+      </label>
+      <button class="btn btn-primary btn-lg" type="submit">Отправить на проверку</button>
+    </form>
+
+    <aside class="seller-listings">
+      <div class="seller-listings-heading">
+        <span class="eyebrow">ВАШИ ЗАЯВКИ</span>
+        <h2>Мои товары</h2>
+      </div>
+      {% for submission in submissions %}
+        <article class="seller-listing">
+          <div>
+            <strong>{{ submission.title }}</strong>
+            <small>{{ submission.category.name }} · {{ "{:,.0f}".format(submission.price).replace(",", " ") }} ₸</small>
+            {% if submission.published_product %}
+              <a class="seller-product-link" href="/product/{{ submission.published_product.product_id }}">Открыть товар в каталоге</a>
+            {% endif %}
+          </div>
+          <span class="listing-status listing-{{ submission.status }}">
+            {% if submission.status == "pending" %}На проверке
+            {% elif submission.status == "approved" %}Одобрено
+            {% else %}Отклонено{% endif %}
+          </span>
+          {% if submission.rejection_reason %}
+            <p class="listing-rejection">{{ submission.rejection_reason }}</p>
+          {% endif %}
+          {% if submission.status == "approved" %}
+            <p class="listing-congratulations" role="status">
+              Поздравляем! Ваш товар одобрен модерацией и опубликован в каталоге.
+            </p>
+          {% endif %}
+        </article>
+      {% else %}
+        <p class="seller-empty">Здесь появятся отправленные вами товары и статус их проверки.</p>
+      {% endfor %}
+    </aside>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,674 @@
+
+{% extends "base.html" %}
+
+{% block title %}Handmade Market — уникальные вещи, созданные с душой{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="hero">
+
+  <div class="hero-copy">
+
+    <h1>
+      Тёплые вещи
+      <br>
+      <em>для самых разных дней.</em>
+    </h1>
+
+    <p class="hero-description">
+      Авторские украшения, керамика, текстиль и предметы для дома —
+      созданные мастерами вручную и выбранные с вниманием к деталям.
+    </p>
+
+    <div class="hero-actions">
+      <a href="#catalog" class="btn btn-primary btn-lg">
+        Смотреть коллекцию
+        <i class="fa-solid fa-arrow-right"></i>
+      </a>
+
+      <span class="hero-caption">
+        <i class="fa-solid fa-heart"></i>
+        Поддержите авторскую работу
+      </span>
+    </div>
+
+    <div class="hero-stats">
+      <div>
+        <strong>Один</strong>
+        <span>из ограниченной серии</span>
+      </div>
+
+      <i></i>
+
+      <div>
+        <strong>Людям</strong>
+        <span>их создают мастера</span>
+      </div>
+
+      <i></i>
+
+      <div>
+        <strong>С душой</strong>
+        <span>и вниманием к делу</span>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="hero-visual">
+
+    <div class="hero-photo hero-photo-main">
+      <img
+        src="/static/products/warm_clay_mug.jpg"
+        alt="Керамическая кружка ручной работы"
+      >
+    </div>
+
+    <div class="hero-photo hero-photo-small">
+      <img
+        src="/static/products/bracelet_sea_wave.jpg"
+        alt="Браслет ручной работы в морских оттенках"
+      >
+    </div>
+
+    <div class="hero-stamp">
+      <span>MADE</span>
+      <strong>by<br>hand</strong>
+      <span>WITH LOVE</span>
+    </div>
+
+    <div class="hero-note">
+      <span class="note-icon">✳</span>
+      <span>
+        Не массовое.
+        <br>
+        <b>Особенное.</b>
+      </span>
+    </div>
+
+  </div>
+
+  <div class="hero-bottomline">
+    <span>01 / НАЙДИТЕ СВОЁ</span>
+    <span>ИЗДЕЛИЯ С ХАРАКТЕРОМ — ДЛЯ ЖИЗНИ С ХАРАКТЕРОМ</span>
+  </div>
+
+</section>
+
+
+<!-- CATEGORIES -->
+<section class="category-section" id="categories">
+
+  <div class="section-heading">
+
+    <div>
+      <span class="eyebrow">ВЫБИРАЙТЕ ПО НАСТРОЕНИЮ</span>
+
+      <h2>
+        Мир маленьких
+        <em>сокровищ</em>
+      </h2>
+    </div>
+
+    <p>
+      У каждой категории — свой характер,
+      <br>
+      у каждой вещи — своя история.
+    </p>
+
+  </div>
+
+  <div class="category-grid">
+
+    {% set category_icons = [
+      'fa-gem',
+      'fa-mug-hot',
+      'fa-scissors',
+      'fa-fire-flame-curved',
+      'fa-shirt',
+      'fa-house',
+      'fa-palette',
+      'fa-gift'
+    ] %}
+
+    {% for c in categories %}
+
+      <a
+        class="category-tile"
+        href="/?category_id={{ c.id }}#catalog"
+        aria-label="Открыть категорию {{ c.name }}"
+      >
+
+        <span class="category-icon">
+          <i class="fa-solid {{ category_icons[loop.index0 % 8] }}"></i>
+        </span>
+
+        <span class="category-name">
+          {{ c.name }}
+        </span>
+
+        <i class="fa-solid fa-arrow-up-right-from-square category-arrow"></i>
+
+      </a>
+
+    {% endfor %}
+
+  </div>
+
+</section>
+
+
+<!-- CATALOG -->
+<section class="catalog" id="catalog">
+
+  <div class="section-heading catalog-heading">
+
+    <div>
+
+      <span class="eyebrow">
+        КОЛЛЕКЦИЯ HANDMADE MARKET
+      </span>
+
+      <h2>
+        Найдено
+        <em>с любовью</em>
+      </h2>
+
+      <p class="section-sub">
+        Вещи, которые хочется рассматривать, дарить и хранить.
+      </p>
+
+    </div>
+
+    <span class="catalog-count">
+      {{ products|length }}
+      <small>на этой странице</small>
+    </span>
+
+  </div>
+
+
+  <!-- FILTERS -->
+  <form method="get" action="/" class="filters">
+
+    <label class="filter-search">
+
+      <i class="fa-solid fa-magnifying-glass"></i>
+
+      <input
+        type="search"
+        name="q"
+        placeholder="Что будем искать?"
+        value="{{ q or '' }}"
+        aria-label="Поиск изделий"
+      >
+
+    </label>
+
+
+    <label class="filter-select">
+
+      <span>Категория</span>
+
+      <select name="category_id">
+
+        <option value="0">
+          Все категории
+        </option>
+
+        {% for c in categories %}
+
+          <option
+            value="{{ c.id }}"
+            {% if c.id == category_id %}selected{% endif %}
+          >
+            {{ c.name }}
+          </option>
+
+        {% endfor %}
+
+      </select>
+
+    </label>
+
+
+    <label class="filter-price">
+
+      <span>Цена от</span>
+
+      <input
+        type="number"
+        name="min_price"
+        placeholder="0 ₸"
+        value="{{ min_price if min_price is not none else '' }}"
+        min="0"
+        step="1"
+        aria-label="Минимальная цена"
+      >
+
+    </label>
+
+
+    <label class="filter-price">
+
+      <span>Цена до</span>
+
+      <input
+        type="number"
+        name="max_price"
+        placeholder="∞"
+        value="{{ max_price if max_price is not none else '' }}"
+        min="0"
+        step="1"
+        aria-label="Максимальная цена"
+      >
+
+    </label>
+
+    <label class="filter-select">
+      <span>Сортировка</span>
+      <select name="sort">
+        <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Сначала новые</option>
+        <option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>Сначала старые</option>
+        <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Сначала дешевле</option>
+        <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Сначала дороже</option>
+        <option value="title" {% if sort == 'title' %}selected{% endif %}>По названию</option>
+      </select>
+    </label>
+
+    <label class="filter-price">
+      <span>Наличие</span>
+      <label><input type="checkbox" name="in_stock" value="true" {% if in_stock %}checked{% endif %}> Только в наличии</label>
+    </label>
+
+
+    <button type="submit" class="btn btn-primary filter-submit">
+      Применить
+    </button>
+
+    <a
+      href="/#catalog"
+      class="filter-reset"
+      aria-label="Сбросить фильтры"
+      title="Сбросить фильтры"
+    >
+      <i class="fa-solid fa-rotate-left"></i>
+    </a>
+
+  </form>
+
+
+  <!-- PRODUCT GRID -->
+  {% if products %}
+
+    <div class="grid">
+
+      {% for p in products %}
+
+        <article class="card">
+
+          <a
+            href="/product/{{ p.id }}"
+            class="card-image-wrap"
+            aria-label="Посмотреть {{ p.title }}"
+          >
+            {% if p.image_url %}
+              <img
+                class="product-card-image"
+                src="{{ p.image_url }}"
+                alt="{{ p.title }}"
+                loading="lazy"
+                decoding="async"
+                onerror="this.onerror=null;this.hidden=true;this.nextElementSibling.hidden=false;"
+              >
+              <div class="product-placeholder" hidden>
+                <span class="placeholder-number">{{ "%02d"|format(loop.index) }}</span>
+                <i class="fa-solid fa-hand-sparkles"></i>
+                <span class="placeholder-name">{{ p.category.name if p.category else "Авторская работа" }}</span>
+              </div>
+            {% else %}
+              <div class="product-placeholder">
+                <span class="placeholder-number">{{ "%02d"|format(loop.index) }}</span>
+                <i class="fa-solid fa-hand-sparkles"></i>
+                <span class="placeholder-name">{{ p.category.name if p.category else "Авторская работа" }}</span>
+              </div>
+            {% endif %}
+
+
+            <span class="badge badge-handmade">
+              HANDMADE
+            </span>
+
+            {% if p.id in seller_product_ids %}
+              <span class="badge badge-owner">РАЗМЕЩЕНО ВАМИ</span>
+            {% endif %}
+
+
+            {% if p.stock <= 0 %}
+
+              <span class="badge badge-soldout">
+                Нет в наличии
+              </span>
+
+            {% endif %}
+
+
+            {% if p.discount_percent > 0 %}
+
+              <span class="badge badge-discount">
+                −{{ "%.0f"|format(p.discount_percent) }}%
+              </span>
+
+            {% endif %}
+
+
+            <span class="card-view">
+              Смотреть
+              <i class="fa-solid fa-arrow-up-right-from-square"></i>
+            </span>
+
+          </a>
+
+
+          <div class="card-body">
+
+            <span class="card-cat">
+              {{ p.category.name if p.category else "Авторская работа" }}
+            </span>
+
+
+            <h3 class="card-title">
+              <a href="/product/{{ p.id }}">
+                {{ p.title }}
+              </a>
+            </h3>
+
+
+            <p class="product-description">
+              {{ p.description[:105] ~ ('…' if p.description|length > 105 else '') }}
+            </p>
+
+
+            <div class="card-bottom">
+
+              <div class="product-prices">
+
+                {% if p.discount_percent > 0 %}
+
+                  <span class="card-price">
+                    {{ "{:,.0f}".format(p.discounted_price).replace(",", " ") }} ₸
+                  </span>
+
+                  <del class="old-price">
+                    {{ "{:,.0f}".format(p.price).replace(",", " ") }} ₸
+                  </del>
+
+                {% else %}
+
+                  <span class="card-price">
+                    {{ "{:,.0f}".format(p.price).replace(",", " ") }} ₸
+                  </span>
+
+                {% endif %}
+
+              </div>
+
+
+              {% if p.stock > 0 %}
+
+                <form
+                  method="post"
+                  action="/cart/add/{{ p.id }}"
+                >
+
+                  <button
+                    type="submit"
+                    class="add-cart"
+                    aria-label="Добавить {{ p.title }} в корзину"
+                    title="Добавить в корзину"
+                  >
+                    <i class="fa-solid fa-bag-shopping"></i>
+                  </button>
+
+                </form>
+
+              {% else %}
+
+                <button
+                  class="add-cart"
+                  disabled
+                  aria-label="Нет в наличии"
+                  title="Нет в наличии"
+                >
+                  <i class="fa-solid fa-ban"></i>
+                </button>
+
+              {% endif %}
+
+            </div>
+
+
+            <p class="product-stock">
+
+              {% if p.stock > 0 %}
+
+                <span class="dot dot-green"></span>
+                В наличии · {{ p.stock }} шт.
+
+              {% else %}
+
+                <span class="dot dot-red"></span>
+                Скоро вернётся
+
+              {% endif %}
+
+            </p>
+
+          </div>
+
+        </article>
+
+      {% endfor %}
+
+    </div>
+
+
+    <!-- PAGINATION -->
+    {% if pages > 1 %}
+
+      <nav class="pagination" aria-label="Страницы каталога">
+
+        {% if page > 1 %}
+
+          <a
+            href="/?page={{ page - 1 }}&q={{ q|urlencode }}&category_id={{ category_id or 0 }}&min_price={{ min_price|urlencode }}&max_price={{ max_price|urlencode }}&sort={{ sort|urlencode }}{% if in_stock %}&in_stock=true{% endif %}#catalog"
+            class="page-btn"
+            aria-label="Предыдущая страница"
+          >
+            <i class="fa-solid fa-arrow-left"></i>
+          </a>
+
+        {% endif %}
+
+
+        {% for i in range(1, pages + 1) %}
+
+          <a
+            href="/?page={{ i }}&q={{ q|urlencode }}&category_id={{ category_id or 0 }}&min_price={{ min_price|urlencode }}&max_price={{ max_price|urlencode }}&sort={{ sort|urlencode }}{% if in_stock %}&in_stock=true{% endif %}#catalog"
+            class="page-btn {% if i == page %}active{% endif %}"
+            {% if i == page %}aria-current="page"{% endif %}
+          >
+            {{ i }}
+          </a>
+
+        {% endfor %}
+
+
+        {% if page < pages %}
+
+          <a
+            href="/?page={{ page + 1 }}&q={{ q|urlencode }}&category_id={{ category_id or 0 }}&min_price={{ min_price|urlencode }}&max_price={{ max_price|urlencode }}&sort={{ sort|urlencode }}{% if in_stock %}&in_stock=true{% endif %}#catalog"
+            class="page-btn"
+            aria-label="Следующая страница"
+          >
+            <i class="fa-solid fa-arrow-right"></i>
+          </a>
+
+        {% endif %}
+
+      </nav>
+
+    {% endif %}
+
+
+  {% else %}
+
+    <!-- EMPTY STATE -->
+    <div class="empty">
+
+      <span class="empty-icon">
+        <i class="fa-solid fa-magnifying-glass"></i>
+      </span>
+
+      <h2>
+        Пока ничего не найдено
+      </h2>
+
+      <p>
+        Попробуйте изменить запрос или выбрать другую категорию.
+        Возможно, ваше следующее любимое изделие ждёт вас в другой коллекции.
+      </p>
+
+      <a href="/" class="btn btn-primary">
+        Показать все изделия
+      </a>
+
+    </div>
+
+  {% endif %}
+
+</section>
+
+
+<!-- BRAND PROMISE -->
+<section class="promise-strip">
+
+  <div>
+    <i class="fa-solid fa-hand-sparkles"></i>
+
+    <span>
+      <b>Создано вручную</b>
+      <small>Внимание к каждой детали</small>
+    </span>
+  </div>
+
+
+  <div>
+    <i class="fa-solid fa-heart"></i>
+
+    <span>
+      <b>С душой и заботой</b>
+      <small>Не бывает двух одинаковых</small>
+    </span>
+  </div>
+
+
+  <div>
+    <i class="fa-solid fa-people-group"></i>
+
+    <span>
+      <b>Поддержка мастеров</b>
+      <small>Покупайте у авторов напрямую</small>
+    </span>
+  </div>
+
+</section>
+
+<!-- MAKER STORIES -->
+<section class="maker-section" id="makers">
+  <div class="section-heading maker-heading">
+    <div>
+      <span class="eyebrow">ИСТОРИИ СОЗДАТЕЛЕЙ</span>
+      <h2>За каждой вещью<br><em>есть человек</em></h2>
+    </div>
+    <p>Познакомьтесь с мастерами, которые превращают простые материалы в предметы с характером.</p>
+  </div>
+
+  <div class="maker-grid">
+    <article class="maker-feature">
+      <a href="/#catalog" class="maker-photo" aria-label="Работы Айнур Касымовой">
+        <img src="/static/products/organic_ceramic_vase.jpg" alt="Керамика Айнур Касымовой" loading="lazy">
+      </a>
+      <div class="maker-copy">
+        <span class="maker-number">01</span>
+        <div>
+          <span class="maker-role">Керамистка · Алматы</span>
+          <h3>Айнур Касымова</h3>
+          <p>Создаёт спокойные керамические формы с натуральной глазурью и следами руки мастера.</p>
+          <a href="/#catalog" class="text-link">Смотреть работы <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+      </div>
+    </article>
+
+    <article class="maker-feature maker-feature-offset">
+      <a href="/#catalog" class="maker-photo" aria-label="Работы Динары Жуковой">
+        <img src="/static/products/sand_ceramic_earrings.jpg" alt="Украшения Динары Жуковой" loading="lazy">
+      </a>
+      <div class="maker-copy">
+        <span class="maker-number">02</span>
+        <div>
+          <span class="maker-role">Ювелир · Астана</span>
+          <h3>Динара Жукова</h3>
+          <p>Работает с глиной, природными камнями и металлом, создавая лёгкие украшения для повседневности.</p>
+          <a href="/#catalog" class="text-link">Смотреть работы <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- EDITORIAL -->
+<section class="editorial-section">
+  <div class="section-heading editorial-heading">
+    <div>
+      <span class="eyebrow">ПОДБОРКИ РЕДАКЦИИ</span>
+      <h2>Коллекции <em>настроения</em></h2>
+    </div>
+  </div>
+
+  <div class="editorial-grid">
+    <a class="editorial-card editorial-large" href="/?category_id=0#catalog">
+      <img src="/static/products/natural_interior_set.jpg" alt="Тёплый интерьер с авторскими предметами" loading="lazy">
+      <div class="editorial-overlay">
+        <span>Коллекция сезона</span>
+        <h3>Тёплый дом</h3>
+        <b>Перейти <i class="fa-solid fa-arrow-right"></i></b>
+      </div>
+    </a>
+    <a class="editorial-card" href="/?category_id=0#catalog">
+      <img src="/static/products/jewelry_gift_box.jpg" alt="Подарочная подборка украшений" loading="lazy">
+      <div class="editorial-overlay">
+        <span>Подборка подарков</span>
+        <h3>Для самых близких</h3>
+        <b>Перейти <i class="fa-solid fa-arrow-right"></i></b>
+      </div>
+    </a>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<section class="newsletter">
+  <div>
+    <span class="eyebrow">КРУЖОК ВДОХНОВЕНИЯ</span>
+    <h2>Новые истории<br><em>раз в месяц</em></h2>
+  </div>
+  <form action="/" method="get" class="newsletter-form">
+    <label class="visually-hidden" for="newsletter-email">Email для подписки</label>
+    <input id="newsletter-email" type="email" placeholder="Ваш email" required>
+    <button type="submit" aria-label="Подписаться"><i class="fa-solid fa-arrow-right"></i></button>
+  </form>
+</section>
+
+{% endblock %}
+

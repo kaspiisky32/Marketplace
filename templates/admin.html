@@ -1,0 +1,339 @@
+
+{% extends "base.html" %}
+
+{% block title %}Управление каталогом — Handmade Market{% endblock %}
+
+{% block content %}
+<section class="catalog admin-panel">
+
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">РАЗДЕЛ УПРАВЛЕНИЯ</span>
+            <h1>Панель <em>администратора</em></h1>
+            <p class="section-sub">
+                Управляйте ассортиментом изделий ручной работы:
+                добавляйте новые позиции, обновляйте информацию
+                и контролируйте публикацию.
+            </p>
+        </div>
+    </div>
+
+    <div class="admin-create-section">
+        <div class="admin-section-heading">
+            <span class="eyebrow">НОВАЯ ПОЗИЦИЯ</span>
+            <h2>Добавить изделие</h2>
+            <p>
+                Заполните информацию о новом изделии,
+                чтобы добавить его в каталог.
+            </p>
+        </div>
+
+        <form
+            method="post"
+            action="/admin/products/create"
+            class="checkout-form admin-create"
+            enctype="multipart/form-data"
+        >
+            <label for="admin-title">
+                Название изделия
+                <input
+                    type="text"
+                    id="admin-title"
+                    name="title"
+                    placeholder="Например, Керамическая ваза"
+                    minlength="2"
+                    maxlength="200"
+                    required
+                >
+            </label>
+
+            <label for="admin-slug">
+                Slug
+                <input
+                    type="text"
+                    id="admin-slug"
+                    name="slug"
+                    placeholder="ceramic-vase"
+                    pattern="[a-z0-9-]+"
+                    required
+                >
+                <span class="input-hint">
+                    Уникальный адрес изделия латиницей, строчными буквами.
+                </span>
+            </label>
+
+            <label for="admin-description">
+                Описание
+                <textarea
+                    id="admin-description"
+                    name="description"
+                    rows="4"
+                    placeholder="Расскажите о материалах, особенностях и истории создания изделия..."
+                ></textarea>
+            </label>
+
+            <div class="payment-fields admin-fields-row">
+                <label for="admin-price">
+                    Цена, ₸
+                    <input
+                        type="number"
+                        id="admin-price"
+                        name="price"
+                        min="1"
+                        step="0.01"
+                        placeholder="5000"
+                        required
+                    >
+                </label>
+
+                <label for="admin-stock">
+                    Количество на складе
+                    <input
+                        type="number"
+                        id="admin-stock"
+                        name="stock"
+                        min="0"
+                        placeholder="1"
+                        required
+                    >
+                </label>
+            </div>
+
+            <label for="admin-category">
+                Категория
+                <select
+                    id="admin-category"
+                    name="category_id"
+                    required
+                >
+                    {% for c in categories %}
+                        <option value="{{ c.id }}">{{ c.name }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+
+            <label for="admin-image">
+                Путь к изображению
+                <input
+                    type="text"
+                    id="admin-image"
+                    name="image_url"
+                    placeholder="/static/products/item.jpg"
+                >
+                <span class="input-hint">
+                    Укажите путь к изображению в папке static/products.
+                </span>
+            </label>
+
+            <label for="admin-image-file">
+                Или загрузить изображение
+                <input
+                    type="file"
+                    id="admin-image-file"
+                    name="image_file"
+                    accept="image/jpeg,image/png,image/webp"
+                >
+                <span class="input-hint">
+                    JPG, PNG или WebP, не более 5 МБ.
+                </span>
+            </label>
+
+            <div class="admin-form-footer">
+                <p>
+                    <span aria-hidden="true">✳</span>
+                    Проверьте информацию перед добавлением изделия.
+                </p>
+
+                <button class="btn btn-primary" type="submit">
+                    Добавить изделие
+                    <span aria-hidden="true">→</span>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div class="admin-products-section review-queue">
+        <div class="admin-section-heading">
+            <span class="eyebrow">ПРОВЕРКА ПУБЛИКАЦИЙ</span>
+            <h2 class="admin-list-title">
+                Заявки продавцов
+                <span class="notification-badge">{{ submissions|length }}</span>
+            </h2>
+            <p>Проверьте описание, категорию и цену, прежде чем товар появится в каталоге.</p>
+        </div>
+        <div class="admin-products">
+            {% for submission in submissions %}
+                <article class="admin-product listing-review-card">
+                    <div class="admin-product-main">
+                        {% if submission.image_url %}
+                            <img class="review-image" src="{{ submission.image_url }}" alt="{{ submission.title }}">
+                        {% endif %}
+                        <div class="admin-product-info">
+                            <strong>{{ submission.title }}</strong>
+                            <small>
+                                {{ submission.seller.full_name }} · {{ submission.seller.email }} ·
+                                {{ submission.category.name }} ·
+                                {{ "{:,.0f}".format(submission.price).replace(",", " ") }} ₸ ·
+                                Остаток: {{ submission.stock }}
+                            </small>
+                            <p>{{ submission.description or "Описание не добавлено." }}</p>
+                        </div>
+                        <span class="admin-product-status is-hidden">Ожидает</span>
+                    </div>
+                    <div class="review-actions">
+                        <form method="post" action="/admin/listings/{{ submission.id }}/approve">
+                            <button class="btn btn-primary btn-sm" type="submit">Одобрить и опубликовать</button>
+                        </form>
+                        <form method="post" action="/admin/listings/{{ submission.id }}/reject" class="reject-form">
+                            <input type="text" name="reason" maxlength="500" placeholder="Причина отклонения">
+                            <button class="btn-danger" type="submit">Отклонить</button>
+                        </form>
+                    </div>
+                </article>
+            {% else %}
+                <p class="seller-empty">Новых заявок на проверку нет.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="admin-products-section">
+
+        <div class="admin-section-heading">
+            <span class="eyebrow">УПРАВЛЕНИЕ АССОРТИМЕНТОМ</span>
+            <h2 class="admin-list-title">Товары каталога</h2>
+            <p>
+                Здесь отображаются опубликованные и скрытые изделия.
+                Вы можете изменить их данные или снять с публикации.
+            </p>
+        </div>
+
+        <div class="admin-products">
+            {% for p in products %}
+                <article class="admin-product {% if not p.is_active %}is-inactive{% endif %}">
+
+                    <div class="admin-product-main">
+                        <div class="admin-product-info">
+                            <strong>{{ p.title }}</strong>
+
+                            <small>
+                                {{ p.category.name if p.category else 'Без категории' }}
+                                <span aria-hidden="true">·</span>
+                                {{ p.price }} ₸
+                                <span aria-hidden="true">·</span>
+                                Остаток: {{ p.stock }}
+                            </small>
+                        </div>
+
+                        <span class="admin-product-status {% if p.is_active %}is-published{% else %}is-hidden{% endif %}">
+                            {% if p.is_active %}
+                                Опубликован
+                            {% else %}
+                                Скрыт
+                            {% endif %}
+                        </span>
+                    </div>
+
+                    <div class="admin-product-actions">
+
+                        {% if p.is_active %}
+                            <form
+                                method="post"
+                                action="/admin/products/{{ p.id }}/delete"
+                                onsubmit="return confirm('Скрыть товар из каталога? История заказов сохранится.');"
+                            >
+                                <button class="btn-danger" type="submit">
+                                    Снять с публикации
+                                </button>
+                            </form>
+                        {% endif %}
+
+                        <details class="admin-edit-details">
+                            <summary>Редактировать изделие</summary>
+
+                            <form
+                                method="post"
+                                action="/admin/products/{{ p.id }}/update"
+                                class="admin-edit"
+                                enctype="multipart/form-data"
+                            >
+                                <label>
+                                    Название
+                                    <input
+                                        type="text"
+                                        name="title"
+                                        value="{{ p.title }}"
+                                        required
+                                    >
+                                </label>
+
+                                <div class="payment-fields admin-fields-row">
+                                    <label>
+                                        Цена, ₸
+                                        <input
+                                            type="number"
+                                            name="price"
+                                            min="1"
+                                            step="0.01"
+                                            value="{{ p.price }}"
+                                            required
+                                        >
+                                    </label>
+
+                                    <label>
+                                        Остаток
+                                        <input
+                                            type="number"
+                                            name="stock"
+                                            min="0"
+                                            value="{{ p.stock }}"
+                                            required
+                                        >
+                                    </label>
+                                </div>
+
+                                <label>
+                                    Описание
+                                    <textarea
+                                        name="description"
+                                        rows="4"
+                                    >{{ p.description }}</textarea>
+                                </label>
+
+                                <label>
+                                    Новое изображение
+                                    <input
+                                        type="file"
+                                        name="image_file"
+                                        accept="image/jpeg,image/png,image/webp"
+                                    >
+                                    <span class="input-hint">
+                                        JPG, PNG или WebP, не более 5 МБ.
+                                    </span>
+                                </label>
+
+                                <button
+                                    class="btn btn-primary btn-sm"
+                                    type="submit"
+                                >
+                                    Сохранить изменения
+                                </button>
+                            </form>
+                        </details>
+
+                    </div>
+                </article>
+            {% else %}
+                <div class="empty-state">
+                    <span class="auth-icon" aria-hidden="true">🧶</span>
+                    <h3>Каталог пока пуст</h3>
+                    <p>
+                        Добавьте первое изделие с помощью формы выше.
+                    </p>
+                </div>
+            {% endfor %}
+        </div>
+
+    </div>
+
+</section>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Избранное — Handmade Market{% endblock %}
+
+{% block content %}
+<section class="catalog">
+  <div class="section-heading">
+    <div>
+      <span class="eyebrow">ВАШ СПИСОК</span>
+      <h1>Избранные <em>изделия</em></h1>
+    </div>
+  </div>
+
+  {% if products %}
+    <div class="grid">
+      {% for p in products %}
+        <article class="card">
+          <a href="/product/{{ p.id }}" class="card-image-wrap">
+            {% if p.image_url %}<img class="product-card-image" src="{{ p.image_url }}" alt="{{ p.title }}">{% endif %}
+            <span class="card-view">Смотреть</span>
+          </a>
+          <div class="card-body">
+            <h3 class="card-title"><a href="/product/{{ p.id }}">{{ p.title }}</a></h3>
+            <div class="card-bottom">
+              <span class="card-price">{{ "{:,.0f}".format(p.discounted_price).replace(",", " ") }} ₸</span>
+              <form method="post" action="/wishlist/{{ p.id }}"><button class="add-cart" title="Удалить из избранного"><i class="fa-solid fa-heart"></i></button></form>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty">
+      <h2>Избранное пока пусто</h2>
+      <p>Добавляйте понравившиеся изделия со страницы товара.</p>
+      <a href="/#catalog" class="btn btn-primary">Перейти в каталог</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

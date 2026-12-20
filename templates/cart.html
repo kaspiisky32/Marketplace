@@ -1,0 +1,455 @@
+
+{% extends "base.html" %}
+
+{% block title %}Корзина — Handmade Market{% endblock %}
+
+{% block content %}
+
+<section class="catalog cart-page">
+
+  <!-- PAGE HEADER -->
+  <div class="cart-page-heading">
+
+    <div>
+      <span class="eyebrow">
+        <span class="eyebrow-line"></span>
+        ВАШ ВЫБОР
+      </span>
+
+      <h1 class="section-title">
+        Корзина <em>избранного.</em>
+      </h1>
+
+      <p class="section-sub">
+        Изделия ручной работы, которые скоро могут стать частью вашей истории.
+      </p>
+    </div>
+
+    {% if items %}
+      <a href="/#catalog" class="btn btn-ghost btn-sm">
+        <i class="fa-solid fa-arrow-left"></i>
+        Продолжить покупки
+      </a>
+    {% endif %}
+
+  </div>
+
+
+  {% if items %}
+
+    <!-- CART CONTENT -->
+    <div class="cart-layout">
+
+      <div class="cart-main">
+
+        <div class="cart-section-heading">
+          <div>
+            <span class="eyebrow">ВАША КОЛЛЕКЦИЯ</span>
+            <h2>Выбранные изделия</h2>
+          </div>
+
+          <span class="cart-items-count">
+            {{ items|length }}
+            <small>позиций</small>
+          </span>
+        </div>
+
+
+        <!-- CART TABLE -->
+        <div class="cart-table-wrapper">
+
+          <table class="cart-table">
+
+            <thead>
+              <tr>
+                <th>Изделие</th>
+                <th>Цена</th>
+                <th>Количество</th>
+                <th>Сумма</th>
+                <th>Действия</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              {% for i in items %}
+
+                <tr>
+
+                  <!-- PRODUCT -->
+                  <td>
+
+                    <div class="cart-product">
+
+                      <a
+                        href="/product/{{ i.product.id }}"
+                        class="cart-product-image"
+                      >
+
+                        {% if i.product.image_url %}
+
+                          <img
+                            src="{{ i.product.image_url }}"
+                            alt="{{ i.product.title }}"
+                            loading="lazy"
+                          >
+
+                        {% else %}
+
+                          <span>✳</span>
+
+                        {% endif %}
+
+                      </a>
+
+                      <div>
+
+                        <a
+                          href="/product/{{ i.product.id }}"
+                          class="cart-product-title"
+                        >
+                          {{ i.product.title }}
+                        </a>
+
+                        <p class="cart-product-label">
+                          <i class="fa-solid fa-hand-sparkles"></i>
+                          Авторское изделие
+                        </p>
+
+                      </div>
+
+                    </div>
+
+                  </td>
+
+
+                  <!-- PRICE -->
+                  <td>
+
+                    <div class="cart-price">
+
+                      {% if i.product.discount_percent > 0 %}
+
+                        <strong>
+                          {{ "{:,.0f}".format(i.product.discounted_price).replace(",", " ") }} ₸
+                        </strong>
+
+                        <del>
+                          {{ "{:,.0f}".format(i.product.price).replace(",", " ") }} ₸
+                        </del>
+
+                      {% else %}
+
+                        <strong>
+                          {{ "{:,.0f}".format(i.product.price).replace(",", " ") }} ₸
+                        </strong>
+
+                      {% endif %}
+
+                    </div>
+
+                  </td>
+
+
+                  <!-- QUANTITY -->
+                  <td>
+
+                    <form
+                      method="post"
+                      action="/cart/update/{{ i.id }}"
+                      class="qty-form"
+                    >
+
+                      <input
+                        type="number"
+                        name="quantity"
+                        value="{{ i.quantity }}"
+                        min="1"
+                        max="100"
+                        class="qty-input"
+                        aria-label="Количество изделий"
+                        required
+                      >
+
+                      <button
+                        type="submit"
+                        class="btn-small"
+                        title="Обновить количество"
+                      >
+                        <i class="fa-solid fa-rotate"></i>
+                        Обновить
+                      </button>
+
+                    </form>
+
+                  </td>
+
+
+                  <!-- SUBTOTAL -->
+                  <td>
+
+                    <strong class="cart-subtotal">
+                      {{ "{:,.0f}".format(i.product.discounted_price * i.quantity).replace(",", " ") }} ₸
+                    </strong>
+
+                  </td>
+
+
+                  <!-- DELETE -->
+                  <td>
+
+                    <form
+                      method="post"
+                      action="/cart/delete/{{ i.id }}"
+                      onsubmit="return confirm('Удалить изделие из корзины?');"
+                    >
+
+                      <button
+                        type="submit"
+                        class="btn-danger"
+                        aria-label="Удалить {{ i.product.title }} из корзины"
+                        title="Удалить изделие"
+                      >
+                        <i class="fa-solid fa-trash-can"></i>
+                        Удалить
+                      </button>
+
+                    </form>
+
+                  </td>
+
+                </tr>
+
+              {% endfor %}
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+
+        <div class="cart-continue">
+          <a href="/#catalog">
+            <i class="fa-solid fa-arrow-left"></i>
+            Вернуться к изделиям
+          </a>
+        </div>
+
+      </div>
+
+
+      <!-- ORDER SUMMARY -->
+      <aside class="cart-summary">
+
+        <div class="cart-summary-heading">
+          <span class="eyebrow">ВАШ ЗАКАЗ</span>
+          <h2>Итого</h2>
+        </div>
+
+
+        <div class="cart-summary-row">
+          <span>Количество позиций</span>
+          <strong>{{ items|length }}</strong>
+        </div>
+
+
+        <div class="cart-total">
+          <span>Итого к оплате</span>
+
+          <strong>
+            {{ "{:,.0f}".format(total).replace(",", " ") }} ₸
+          </strong>
+        </div>
+
+
+        <div class="cart-summary-note">
+          <i class="fa-solid fa-heart"></i>
+          <span>
+            Покупая здесь, вы поддерживаете независимых мастеров.
+          </span>
+        </div>
+
+
+        <!-- CHECKOUT FORM -->
+        <form
+          method="post"
+          action="/checkout"
+          class="checkout-form"
+        >
+
+          <div class="checkout-heading">
+            <span class="eyebrow">СЛЕДУЮЩИЙ ШАГ</span>
+            <h2>Оформление заказа</h2>
+            <p>
+              Заполните данные для оформления демонстрационного заказа.
+            </p>
+          </div>
+
+
+          <!-- DELIVERY -->
+          <div class="checkout-group">
+
+            <h3>
+              <i class="fa-solid fa-location-dot"></i>
+              Доставка
+            </h3>
+
+            <label>
+              Адрес доставки
+
+              <input
+                type="text"
+                name="address"
+                placeholder="Город, улица, дом, квартира"
+                minlength="5"
+                maxlength="500"
+                autocomplete="street-address"
+                required
+              >
+            </label>
+
+          </div>
+
+
+          <!-- PAYMENT -->
+          <div class="checkout-group">
+
+            <h3>
+              <i class="fa-regular fa-credit-card"></i>
+              Оплата
+            </h3>
+
+            <p class="checkout-note">
+              Используйте только тестовые данные.
+              Сайт не подключён к банку и не выполняет реальные списания.
+              Номер карты, CVV и срок действия не сохраняются.
+            </p>
+
+
+            <label>
+              Имя владельца карты
+
+              <input
+                type="text"
+                name="cardholder"
+                autocomplete="cc-name"
+                minlength="2"
+                maxlength="100"
+                placeholder="IVAN IVANOV"
+                required
+              >
+            </label>
+
+
+            <label>
+              Номер карты
+
+              <input
+                type="text"
+                name="card_number"
+                inputmode="numeric"
+                autocomplete="cc-number"
+                minlength="13"
+                maxlength="23"
+                placeholder="0000 0000 0000 0000"
+                required
+              >
+            </label>
+
+
+            <div class="payment-fields">
+
+              <label>
+                Срок действия
+
+                <input
+                  type="text"
+                  name="card_expiry"
+                  autocomplete="cc-exp"
+                  placeholder="MM/YY"
+                  pattern="(0[1-9]|1[0-2])/[0-9]{2}"
+                  maxlength="5"
+                  required
+                >
+              </label>
+
+
+              <label>
+                CVV / CVC
+
+                <input
+                  type="password"
+                  name="card_cvv"
+                  inputmode="numeric"
+                  autocomplete="cc-csc"
+                  minlength="3"
+                  maxlength="4"
+                  placeholder="•••"
+                  required
+                >
+              </label>
+
+            </div>
+
+          </div>
+
+          <div class="checkout-group">
+            <h3><i class="fa-solid fa-tag"></i> Промокод</h3>
+            <label>
+              Код скидки
+              <input type="text" name="promo_code" maxlength="50" placeholder="Например, HANDMADE10">
+            </label>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg checkout-submit">
+            Подтвердить демонстрационный заказ
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+
+
+          <p class="checkout-footer-note">
+            Спасибо, что выбираете изделия ручной работы!
+          </p>
+
+        </form>
+
+      </aside>
+
+    </div>
+
+
+  {% else %}
+
+    <!-- EMPTY CART -->
+    <div class="empty cart-empty">
+
+      <span class="empty-icon">
+        <i class="fa-solid fa-basket-shopping"></i>
+      </span>
+
+      <span class="eyebrow">
+        ПОКА ЗДЕСЬ ТИХО
+      </span>
+
+      <h2>
+        Ваша корзина пока пуста
+      </h2>
+
+      <p>
+        Здесь будут храниться выбранные вами уникальные изделия.
+        Загляните в коллекцию — возможно, там уже ждёт что-то особенное.
+      </p>
+
+      <a href="/#catalog" class="btn btn-primary">
+        Перейти в каталог
+        <i class="fa-solid fa-arrow-right"></i>
+      </a>
+
+    </div>
+
+  {% endif %}
+
+</section>
+
+{% endblock %}

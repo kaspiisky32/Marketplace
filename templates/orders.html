@@ -1,0 +1,280 @@
+
+{% extends "base.html" %}
+
+{% block title %}Мои заказы — Handmade Market{% endblock %}
+
+{% block content %}
+
+<section class="orders-section">
+
+  <!-- PAGE HEADER -->
+  <div class="orders-page-heading">
+
+    <div>
+      <span class="eyebrow">
+        <span class="eyebrow-line"></span>
+        ВАША ИСТОРИЯ ПОКУПОК
+      </span>
+
+      <h1>
+        Мои <em>заказы.</em>
+      </h1>
+
+      <p class="section-description">
+        Здесь хранятся ваши покупки и истории вещей,
+        которые вы выбрали у независимых мастеров.
+      </p>
+    </div>
+
+    <a href="/#catalog" class="btn btn-ghost">
+      <i class="fa-solid fa-arrow-left"></i>
+      В каталог
+    </a>
+
+  </div>
+
+
+  {% if orders %}
+
+    <!-- ORDERS LIST -->
+    <div class="orders-list">
+
+      {% for o in orders %}
+
+        <article class="order">
+
+          <!-- ORDER HEADER -->
+          <div class="order-header">
+
+            <div class="order-number-block">
+              <span class="order-label">
+                НОМЕР ЗАКАЗА
+              </span>
+
+              <h3>
+                #{{ o.id }}
+              </h3>
+            </div>
+
+            <div class="order-date">
+              <i class="fa-regular fa-calendar"></i>
+              {{ o.created_at.strftime("%d.%m.%Y") }}
+
+              <span>
+                {{ o.created_at.strftime("%H:%M") }}
+              </span>
+            </div>
+
+          </div>
+
+
+          <!-- ORDER INFORMATION -->
+          <div class="order-info">
+
+            <div class="order-info-item">
+
+              <span class="order-label">
+                СТАТУС ЗАКАЗА
+              </span>
+
+              <strong class="order-status">
+                {{ o.status }}
+              </strong>
+
+            </div>
+
+
+            <div class="order-info-item">
+
+              <span class="order-label">
+                АДРЕС ДОСТАВКИ
+              </span>
+
+              <strong>
+                <i class="fa-solid fa-location-dot"></i>
+                {{ o.address }}
+              </strong>
+
+            </div>
+
+          </div>
+
+
+          <!-- ORDER PRODUCTS -->
+          <div class="order-products">
+
+            <div class="order-products-heading">
+
+              <div>
+                <span class="eyebrow">
+                  ВНУТРИ ЗАКАЗА
+                </span>
+
+                <h4>
+                  Выбранные изделия
+                </h4>
+              </div>
+
+              <span class="order-products-count">
+                {{ o.items|length }}
+                <small>позиций</small>
+              </span>
+
+            </div>
+
+
+            <div class="order-table-wrapper">
+
+              <table class="order-items">
+
+                <thead>
+                  <tr>
+                    <th>Изделие</th>
+                    <th>Цена</th>
+                    <th>Количество</th>
+                    <th>Сумма</th>
+                  </tr>
+                </thead>
+
+
+                <tbody>
+
+                  {% for it in o.items %}
+
+                    <tr>
+
+                      <!-- PRODUCT -->
+                      <td>
+
+                        <div class="order-product">
+
+                          {% if it.product and it.product.image_url %}
+
+                            <img
+                              src="{{ it.product.image_url }}"
+                              alt="{{ it.product.title }}"
+                              class="order-product-image"
+                              loading="lazy"
+                            >
+
+                          {% else %}
+
+                            <div class="order-product-placeholder">
+                              ✳
+                            </div>
+
+                          {% endif %}
+
+
+                          <span>
+                            {% if it.product %}
+                              {{ it.product.title }}
+                            {% else %}
+                              Товар недоступен
+                            {% endif %}
+                          </span>
+
+                        </div>
+
+                      </td>
+
+
+                      <!-- UNIT PRICE -->
+                      <td>
+                        {{ "{:,.0f}".format(it.price).replace(",", " ") }} ₸
+                      </td>
+
+
+                      <!-- QUANTITY -->
+                      <td>
+                        {{ it.quantity }}
+                      </td>
+
+
+                      <!-- SUBTOTAL -->
+                      <td>
+                        <strong>
+                          {{ "{:,.0f}".format(it.price * it.quantity).replace(",", " ") }} ₸
+                        </strong>
+                      </td>
+
+                    </tr>
+
+                  {% endfor %}
+
+                </tbody>
+
+              </table>
+
+            </div>
+
+          </div>
+
+
+          <!-- ORDER FOOTER -->
+          <div class="order-footer">
+
+            <div class="order-footer-note">
+              <i class="fa-solid fa-heart"></i>
+
+              <span>
+                Спасибо за поддержку мастеров!
+              </span>
+            </div>
+
+            <div class="order-total-block">
+
+              <span>
+                Итого к оплате
+              </span>
+
+              <strong>
+                {{ "{:,.0f}".format(o.total).replace(",", " ") }} ₸
+              </strong>
+
+            </div>
+
+          </div>
+
+        </article>
+
+      {% endfor %}
+
+    </div>
+
+
+  {% else %}
+
+    <!-- EMPTY ORDERS -->
+    <div class="empty-state">
+
+      <div class="empty-icon">
+        <i class="fa-solid fa-box-open"></i>
+      </div>
+
+      <span class="eyebrow">
+        ВСЁ ЕЩЁ ВПЕРЕДИ
+      </span>
+
+      <h2>
+        Заказов пока нет
+      </h2>
+
+      <p>
+        Здесь появятся ваши покупки уникальных изделий ручной работы.
+        Загляните в каталог и найдите вещь, которая станет особенной именно для вас.
+      </p>
+
+      <a href="/#catalog" class="btn btn-primary">
+        Открыть коллекцию
+        <i class="fa-solid fa-arrow-right"></i>
+      </a>
+
+    </div>
+
+  {% endif %}
+
+</section>
+
+{% endblock %}
+

@@ -1,0 +1,299 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ product.title }} — Handmade Market{% endblock %}
+
+{% block content %}
+
+<section class="product-detail-section">
+
+  <!-- Breadcrumb / Back -->
+  <div class="detail-topbar">
+    <a href="/#catalog" class="back-link">
+      <i class="fa-solid fa-arrow-left"></i>
+      Вернуться в коллекцию
+    </a>
+
+    <span class="detail-topbar-label">
+      HANDMADE MARKET / АВТОРСКИЕ ИЗДЕЛИЯ
+    </span>
+  </div>
+
+
+  <div class="detail">
+
+    <!-- Product image -->
+    <div class="detail-image">
+
+      {% if product.image_url %}
+
+        <img
+          src="{{ product.image_url }}"
+          alt="{{ product.title }}"
+        >
+
+      {% else %}
+
+        <div class="detail-placeholder">
+          <span>✳</span>
+          <small>Создано вручную</small>
+        </div>
+
+      {% endif %}
+
+
+      <span class="badge badge-handmade">
+        HANDMADE
+      </span>
+
+      {% if is_seller_product %}
+        <span class="badge badge-owner">
+          РАЗМЕЩЕНО ВАМИ
+        </span>
+      {% endif %}
+
+
+      {% if product.discount_percent > 0 %}
+
+        <span class="badge badge-discount">
+          −{{ "%.0f"|format(product.discount_percent) }}%
+        </span>
+
+      {% endif %}
+
+
+      {% if product.stock <= 0 %}
+
+        <span class="badge badge-soldout">
+          Нет в наличии
+        </span>
+
+      {% endif %}
+
+
+      <div class="detail-image-caption">
+        <span>01</span>
+        <span>ВЕЩЬ С ИСТОРИЕЙ</span>
+      </div>
+
+    </div>
+
+
+    <!-- Product information -->
+    <div class="detail-info">
+
+      <span class="eyebrow">
+        <span class="eyebrow-line"></span>
+        ИЗДЕЛИЕ РУЧНОЙ РАБОТЫ
+      </span>
+
+
+      <h1>
+        {{ product.title }}
+      </h1>
+
+
+      {% if product.category %}
+
+        <p class="cat">
+          <span>КОЛЛЕКЦИЯ</span>
+
+          <a href="/?category_id={{ product.category.id }}#catalog">
+            {{ product.category.name }}
+            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+          </a>
+        </p>
+
+      {% endif %}
+
+
+      <div class="detail-price">
+
+        {% if product.discount_percent > 0 %}
+
+          <strong class="price">
+            {{ "{:,.0f}".format(product.discounted_price).replace(",", " ") }} ₸
+          </strong>
+
+          <span class="old-price">
+            {{ "{:,.0f}".format(product.price).replace(",", " ") }} ₸
+          </span>
+
+          <span class="detail-discount-label">
+            Выгодная цена
+          </span>
+
+        {% else %}
+
+          <strong class="price">
+            {{ "{:,.0f}".format(product.price).replace(",", " ") }} ₸
+          </strong>
+
+        {% endif %}
+
+      </div>
+
+
+      <div class="detail-divider"></div>
+
+
+      <div class="description">
+        {{ product.description or "Описание изделия пока не добавлено." }}
+      </div>
+
+
+      <!-- Availability -->
+      <div class="detail-stock">
+
+        {% if product.stock > 0 %}
+
+          <span class="stock-dot"></span>
+
+          <span>
+            В наличии
+            <strong>{{ product.stock }} шт.</strong>
+          </span>
+
+        {% else %}
+
+          <span class="stock-unavailable">
+            <i class="fa-solid fa-circle-minus"></i>
+            Сейчас нет в наличии
+          </span>
+
+        {% endif %}
+
+      </div>
+
+
+      <!-- Add to cart -->
+      <div class="detail-actions">
+
+        {% if product.stock > 0 %}
+
+          <form
+            method="post"
+            action="/cart/add/{{ product.id }}"
+            class="detail-cart-form"
+          >
+
+            <button type="submit" class="btn btn-primary btn-lg">
+              <i class="fa-solid fa-bag-shopping"></i>
+              Добавить в корзину
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+
+          </form>
+
+        {% else %}
+
+          <button
+            disabled
+            class="btn btn-disabled btn-lg"
+          >
+            <i class="fa-solid fa-ban"></i>
+            Нет в наличии
+          </button>
+
+        {% endif %}
+
+      </div>
+
+      <form method="post" action="/wishlist/{{ product.id }}" class="detail-cart-form">
+        <button type="submit" class="btn btn-ghost btn-lg">
+          <i class="{% if is_wishlist %}fa-solid{% else %}fa-regular{% endif %} fa-heart"></i>
+          {% if is_wishlist %}Удалить из избранного{% else %}Добавить в избранное{% endif %}
+        </button>
+      </form>
+
+
+      <!-- Handmade information -->
+      <div class="detail-note">
+
+        <span class="detail-note-icon">
+          ✳
+        </span>
+
+        <div>
+          <strong>Не просто вещь. Маленькая история.</strong>
+
+          <p>
+            Это изделие создано вручную.
+            Выбирая его, вы поддерживаете талант и труд независимого мастера.
+          </p>
+        </div>
+
+      </div>
+
+
+      <div class="detail-benefits">
+
+        <div>
+          <i class="fa-solid fa-hand-sparkles"></i>
+          <span>Ручная работа</span>
+        </div>
+
+        <div>
+          <i class="fa-solid fa-heart"></i>
+          <span>Сделано с заботой</span>
+        </div>
+
+        <div>
+          <i class="fa-solid fa-leaf"></i>
+          <span>Авторский характер</span>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <section class="detail-reviews">
+    <div class="section-heading">
+      <div><span class="eyebrow">ОТКРОВЕННЫЕ МНЕНИЯ</span><h2>Отзывы <em>покупателей</em></h2></div>
+    </div>
+    {% if reviews %}
+      {% for review in reviews %}
+        <article class="review-card">
+          <strong>{{ review.rating }} / 5 ★</strong>
+          <p>{{ review.comment or "Без комментария" }}</p>
+        </article>
+      {% endfor %}
+    {% else %}
+      <p>Отзывов пока нет.</p>
+    {% endif %}
+    {% if user %}
+      <form method="post" action="/product/{{ product.id }}/review" class="checkout-form">
+        <label>Оценка
+          <select name="rating" required>
+            <option value="5">5 — отлично</option>
+            <option value="4">4 — хорошо</option>
+            <option value="3">3 — средне</option>
+            <option value="2">2 — плохо</option>
+            <option value="1">1 — очень плохо</option>
+          </select>
+        </label>
+        <label>Комментарий
+          <textarea name="comment" maxlength="2000" rows="4" placeholder="Расскажите о покупке"></textarea>
+        </label>
+        <button type="submit" class="btn btn-primary">Отправить отзыв</button>
+      </form>
+    {% else %}
+      <p><a href="/login">Войдите</a>, чтобы оставить отзыв.</p>
+    {% endif %}
+  </section>
+
+  <!-- Bottom message -->
+  <div class="detail-bottom-note">
+    <span>HANDMADE IN KAZAKHSTAN</span>
+    <p>
+      Поддерживайте настоящее творчество.
+      Выбирайте вещи, которые невозможно повторить точь-в-точь.
+    </p>
+    <span>✳</span>
+  </div>
+
+</section>
+
+{% endblock %}

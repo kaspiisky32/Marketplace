@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Недостаточно товара — Handmade Market{% endblock %}
+
+{% block content %}
+<section class="stock-page">
+  <div class="stock-card">
+    <span class="stock-alert-icon"><i class="fa-solid fa-box-open"></i></span>
+    <span class="eyebrow">ПРОВЕРКА НАЛИЧИЯ</span>
+    <h1>Не хватает <em>товара</em></h1>
+    {% if product %}
+      <p>
+        Для «<strong>{{ product.title }}</strong>» запрошено {{ requested }} шт.,
+        но сейчас доступно только {{ available }} шт.
+      </p>
+    {% else %}
+      <p>Этот товар больше недоступен. Проверьте каталог и выберите доступное количество.</p>
+    {% endif %}
+    <p class="stock-hint">Мы не оформили заказ и не списали оплату. Измените количество в корзине или вернитесь к товару.</p>
+    <div class="stock-actions">
+      <a class="btn btn-primary" href="{{ back_url }}">
+        {% if back_url == "/cart" %}Вернуться в корзину{% else %}К товару{% endif %}
+      </a>
+      <a class="btn btn-ghost" href="/#catalog">В каталог</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

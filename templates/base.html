@@ -1,0 +1,278 @@
+
+<!DOCTYPE html>
+<html lang="{{ request.cookies.get('site_language', 'ru') }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f6f1">
+  <meta name="description" content="Handmade Market — уникальные изделия ручной работы от независимых мастеров Казахстана.">
+
+  <title>{% block title %}Handmade Market — вещи с историей{% endblock %}</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+  <!-- Announcement -->
+  <div class="announcement">
+    <span class="announcement-symbol">✳</span>
+    <span data-i18n="announcement">Создано руками. Выбрано сердцем. Сделано в Казахстане.</span>
+    <span class="announcement-symbol">✳</span>
+  </div>
+
+  <!-- Header -->
+  <header class="site-header">
+
+    <div class="header-inner">
+
+      <a href="/" class="logo" aria-label="Handmade Market — главная">
+        <span class="logo-mark">
+          <i class="fa-solid fa-hands-holding-circle"></i>
+        </span>
+
+        <span class="logo-wordmark">
+          handmade<span>market</span>
+          <small>ВЕЩИ С ИСТОРИЕЙ</small>
+        </span>
+      </a>
+
+      <button
+        class="mobile-menu-toggle"
+        type="button"
+        aria-label="Открыть меню"
+        aria-expanded="false"
+        aria-controls="main-navigation"
+      >
+        <i class="fa-solid fa-bars"></i>
+      </button>
+
+      <nav
+        class="site-nav"
+        id="main-navigation"
+        aria-label="Главная навигация"
+      >
+
+        <div class="nav-main">
+          <a href="/#catalog" class="nav-link" data-i18n="catalog">
+            Каталог
+          </a>
+
+          <a href="/#categories" class="nav-link" data-i18n="categories">
+            Категории
+          </a>
+        </div>
+
+        <div class="nav-account">
+          <a href="/#catalog" class="nav-icon" aria-label="Поиск">
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </a>
+
+          {% if user %}
+
+            {% if user.role == "admin" %}
+              <a href="/admin" class="nav-link">
+                Управление
+                {% if pending_listing_count %}
+                  <span class="notification-badge">{{ pending_listing_count }}</span>
+                {% endif %}
+              </a>
+            {% else %}
+              <a href="/sell" class="nav-link">
+                Разместить товар
+              </a>
+            {% endif %}
+
+            <a href="/cart" class="nav-link nav-cart">
+              <i class="fa-solid fa-bag-shopping"></i>
+              <span>Корзина</span>
+            </a>
+
+            <a href="/wishlist" class="nav-link" aria-label="Избранное">
+              <i class="fa-solid fa-heart"></i>
+              <span>Избранное</span>
+            </a>
+
+            <a href="/orders" class="nav-link">
+              Мои заказы
+            </a>
+
+            <div class="user-chip">
+              <span class="user-avatar">
+                {{ (user.full_name or user.email)[0] | upper }}
+              </span>
+
+              <span class="user-name">
+                {{ user.full_name or user.email }}
+                <small>
+                  {% if user.role == "admin" %}
+                    Администратор
+                  {% else %}
+                    Покупатель
+                  {% endif %}
+                </small>
+              </span>
+            </div>
+
+            <a href="/logout" class="nav-link nav-logout">
+              Выйти
+            </a>
+
+          {% else %}
+
+            <a href="/login" class="nav-link">
+              Войти
+            </a>
+
+            <a href="/register" class="btn btn-primary btn-sm">
+              Присоединиться
+              <i class="fa-solid fa-arrow-right"></i>
+            </a>
+
+          {% endif %}
+
+        </div>
+
+      </nav>
+
+      <form action="/language" method="post" class="language-switcher">
+        <label for="site-language" class="visually-hidden">Язык сайта</label>
+        <select id="site-language" name="language" aria-label="Язык сайта" onchange="this.form.submit()">
+          <option value="ru" {% if request.cookies.get('site_language', 'ru') == 'ru' %}selected{% endif %}>RU</option>
+          <option value="en" {% if request.cookies.get('site_language') == 'en' %}selected{% endif %}>EN</option>
+          <option value="kk" {% if request.cookies.get('site_language') == 'kk' %}selected{% endif %}>ҚАЗ</option>
+        </select>
+      </form>
+
+    </div>
+
+  </header>
+
+  <!-- Main content -->
+  <main class="page-shell">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+
+    <div class="footer-inner">
+
+      <div class="footer-brand">
+
+        <a href="/" class="logo footer-logo">
+          <span class="logo-mark">
+            <i class="fa-solid fa-hands-holding-circle"></i>
+          </span>
+
+          <span class="logo-wordmark">
+            handmade<span>market</span>
+            <small>ВЕЩИ С ИСТОРИЕЙ</small>
+          </span>
+        </a>
+
+        <p>
+          Не просто вещи, а маленькие истории,
+          созданные руками талантливых мастеров.
+          Открывайте уникальное и поддерживайте настоящее.
+        </p>
+
+      </div>
+
+      <div class="footer-column">
+        <strong>Покупателям</strong>
+        <a href="/#catalog">Каталог изделий</a>
+        <a href="/cart">Корзина</a>
+        <a href="/orders">Мои заказы</a>
+      </div>
+
+      <div class="footer-column">
+        <strong>Наш мир</strong>
+        <a href="/#categories">Категории</a>
+        <a href="/register">Стать частью сообщества</a>
+        <a href="/login">Личный кабинет</a>
+      </div>
+
+      <div class="footer-note">
+        <span class="footer-flower">✳</span>
+
+        <p>
+          У каждой вещи есть своя история.
+          Возможно, следующая начнётся у вас.
+        </p>
+
+        <span class="footer-note-caption">
+          MADE WITH CARE IN KAZAKHSTAN
+        </span>
+      </div>
+
+    </div>
+
+    <div class="footer-copy">
+      <span>© 2026 Handmade Market</span>
+
+      <span>
+        Создано с теплом в Казахстане
+        <i class="fa-solid fa-heart"></i>
+      </span>
+    </div>
+
+  </footer>
+
+  <!-- Mobile navigation -->
+  <script>
+    (() => {
+      const toggle = document.querySelector('.mobile-menu-toggle');
+      const nav = document.querySelector('.site-nav');
+
+      if (!toggle || !nav) return;
+
+      const closeMenu = () => {
+        nav.classList.remove('is-open');
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.setAttribute('aria-label', 'Открыть меню');
+        toggle.innerHTML = '<i class="fa-solid fa-bars"></i>';
+      };
+
+      toggle.addEventListener('click', () => {
+        const isOpen = nav.classList.toggle('is-open');
+
+        toggle.setAttribute('aria-expanded', String(isOpen));
+        toggle.setAttribute(
+          'aria-label',
+          isOpen ? 'Закрыть меню' : 'Открыть меню'
+        );
+
+        toggle.innerHTML = isOpen
+          ? '<i class="fa-solid fa-xmark"></i>'
+          : '<i class="fa-solid fa-bars"></i>';
+      });
+
+      nav.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', closeMenu);
+      });
+
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') closeMenu();
+      });
+
+      document.addEventListener('click', event => {
+        if (
+          nav.classList.contains('is-open') &&
+          !nav.contains(event.target) &&
+          !toggle.contains(event.target)
+        ) {
+          closeMenu();
+        }
+      });
+    })();
+  </script>
+  <script src="/static/i18n.js" defer></script>
+
+</body>
+</html>
